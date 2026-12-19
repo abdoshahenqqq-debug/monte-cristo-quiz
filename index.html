@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Count of Monte Cristo — Interactive Quiz (20 Questions)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            arabic: ['Cairo', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0b0a09',
+            charcoal: '#171512',
+            parchment: '#f4ecd8',
+            vellum: '#e6d8b8',
+            gold: '#c9a24d',
+            goldBright: '#e7c674',
+            crimson: '#9e2a2b',
+            emeraldDeep: '#1f6f54',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-gold/30 selection:text-parchment">
+  <!-- Clean Arabic Header Note -->
+  <header class="w-full border-b border-gold/25 bg-black/55 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p dir="rtl" class="font-arabic text-xs sm:text-sm text-vellum/90 text-center sm:text-right">
+        اختبار تفاعلي لرواية «كونت مونت كريستو» — 20 سؤالاً مع إرسال النتيجة تلقائياً
+      </p>
+      <span class="text-[11px] uppercase tracking-[0.22em] text-gold/85 font-medium">
+        Alexandre Dumas • 1844
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6 sm:py-10">
+    <!-- Title Banner -->
+    <section class="text-center mb-6 sm:mb-8">
+      <p class="text-xs uppercase tracking-[0.32em] text-goldBright/85 mb-2">
+        Analytical Literary Assessment
+      </p>
+      <h1 class="font-serif text-4xl sm:text-5xl font-bold gold-shimmer tracking-tight leading-tight">
+        The Count of Monte Cristo Quiz
+      </h1>
+      <p class="mt-2.5 text-sm sm:text-base text-vellum/80 max-w-2xl mx-auto">
+        Twenty analytical multiple-choice questions on betrayal, Providence, identity, vengeance, and moral restraint.
+      </p>
+    </section>
+
+    <!-- Student Name & Controls Bar -->
+    <section class="literary-card rounded-2xl p-4 sm:p-6 mb-5">
+      <!-- Student Name Field -->
+      <div class="mb-4 pb-4 border-b border-gold/15 flex flex-col sm:flex-row sm:items-center gap-3">
+        <label for="student-name" class="text-xs sm:text-sm font-semibold text-goldBright shrink-0">
+          Student Name / الاسم:
+        </label>
+        <input
+          id="student-name"
+          type="text"
+          placeholder="Enter your name before submitting / اكتب اسمك هنا"
+          class="flex-1 px-3.5 py-2 rounded-xl bg-black/55 border border-gold/30 text-parchment placeholder:text-vellum/40 text-sm focus:outline-none focus:border-goldBright focus:ring-1 focus:ring-goldBright transition"
+        />
+      </div>
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <!-- Progress -->
+        <div class="flex-1">
+          <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+            <span id="progress-label" class="font-medium text-vellum">Question 1 of 20</span>
+            <span id="answered-label" class="text-goldBright font-semibold">0 / 20 answered</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-black/60 border border-gold/25 overflow-hidden">
+            <div
+              id="progress-bar"
+              class="h-full bg-gradient-to-r from-gold via-goldBright to-amber-200 transition-all duration-300 shadow-[0_0_12px_rgba(231,198,116,0.5)]"
+              style="width: 5%;"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Grading Mode Toggle -->
+        <div class="flex items-center gap-2 self-start md:self-auto">
+          <button
+            id="mode-instant"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold border border-gold/60 bg-gold/20 text-goldBright transition"
+            aria-pressed="true"
+          >
+            Instant Feedback
+          </button>
+          <button
+            id="mode-submit"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold border border-gold/25 bg-black/40 text-vellum/80 hover:border-gold/50 transition"
+            aria-pressed="false"
+          >
+            Submit-All Grading
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Navigation Pills -->
+      <div id="nav-pills" class="mt-4 pt-4 border-t border-gold/15 flex flex-wrap gap-1.5 sm:gap-2" role="navigation" aria-label="Question navigation"></div>
+    </section>
+
+    <!-- Quiz Stage -->
+    <section id="quiz-stage" class="literary-card rounded-2xl p-5 sm:p-8 fade-in">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <span id="q-badge" class="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-semibold bg-gold/15 text-goldBright border border-gold/35">
+          Question 01 / 20
+        </span>
+        <span class="text-xs text-vellum/60 hidden sm:inline">
+          Keys: A–D to answer • ←/→ to navigate
+        </span>
+      </div>
+
+      <h2 id="question-text" class="font-serif text-2xl sm:text-3xl font-semibold text-parchment leading-snug mb-6"></h2>
+
+      <div id="options-list" class="space-y-3" role="radiogroup" aria-labelledby="question-text"></div>
+
+      <!-- Explanation / Feedback Box -->
+      <div id="feedback-box" class="hidden mt-6 rounded-xl p-4 border text-sm leading-relaxed"></div>
+
+      <!-- Card Footer Actions -->
+      <div class="mt-7 pt-5 border-t border-gold/15 flex flex-wrap items-center justify-between gap-3">
+        <button
+          id="prev-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-medium border border-gold/30 bg-black/40 text-vellum hover:border-gold disabled:opacity-40 disabled:pointer-events-none transition"
+        >
+          ← Previous
+        </button>
+
+        <div class="flex items-center gap-2.5">
+          <button
+            id="grade-all-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-goldBright/60 bg-gold/20 text-goldBright hover:bg-gold/30 transition"
+          >
+            Submit &amp; Send Result
+          </button>
+          <button
+            id="next-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-gold to-goldBright text-obsidian hover:brightness-105 transition shadow-lg"
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Summary Section (Hidden until graded) -->
+    <section id="results-section" class="hidden literary-card rounded-2xl p-6 sm:p-8 mt-6 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-6 border-b border-gold/20">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-goldBright bg-gold/10 flex flex-col items-center justify-center shrink-0 shadow-[0_0_24px_rgba(201,162,77,0.22)]">
+            <span id="percent-display" class="text-lg sm:text-xl font-bold text-goldBright leading-none">0%</span>
+            <span class="text-[10px] uppercase tracking-wider text-vellum/70 mt-1">Accuracy</span>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-[0.22em] text-goldBright/80">Final Evaluation</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-parchment mt-1">
+              Score: <span id="score-display" class="text-goldBright">0/20</span>
+            </h2>
+            <p id="score-verdict" class="text-sm text-vellum/85 mt-1"></p>
+            <p id="email-status" class="text-xs text-goldBright/90 mt-1.5 font-medium"></p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="copy-whatsapp-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#1f6f54] hover:bg-[#258565] text-parchment border border-emerald-400/30 transition flex items-center gap-2"
+          >
+            <span>Copy WhatsApp Result</span>
+          </button>
+          <button
+            id="restart-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-medium border border-gold/35 bg-black/40 text-vellum hover:border-gold transition"
+          >
+            Restart Quiz
+          </button>
+        </div>
+      </div>
+
+      <!-- Review List -->
+      <div id="review-list" class="mt-6 space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Toast Message Box -->
+  <div
+    id="toast"
+    class="hidden fixed bottom-5 left-1/2 z-50 px-4 py-2.5 rounded-xl bg-charcoal border border-gold/60 text-parchment text-xs sm:text-sm shadow-2xl toast-enter"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- Clean Arabic Footer Note -->
+  <footer class="w-full border-t border-gold/20 bg-black/55 mt-10">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-vellum/75">
+      <p dir="rtl" class="font-arabic text-center sm:text-right">
+        ملاحظة: عند الضغط على «Submit &amp; Send Result» سيتم إرسال النتيجة تلقائياً إلى البريد الإلكتروني المسجل.
+      </p>
+      <span>Single-File Literary Quiz</span>
+    </div>
+  </footer>
+
+  <script>
+    const FORMSPREE_URL = "https://formspree.io/f/maejdrod";
+
+    const QUESTIONS = [
+      {
+        id: 1,
+        question: "What primarily motivated Villefort to suppress evidence of Dantès's innocence during his initial interrogation?",
+        options: {
+          A: "Protecting Mercédès from a scandal in Marseille",
+          B: "Preserving his Bonapartist family's political standing",
+          C: "Avoiding a duel with Fernand Mondego",
+          D: "Covering up a debt owed to Danglars",
+        },
+        correct: "B",
+        explanation: "Villefort realizes the letter implicates his own father, Noirtier, in a Bonapartist plot, so he sacrifices Dantès to protect his career and political standing.",
+      },
+      {
+        id: 2,
+        question: "How did Abbé Faria's influence alter the mechanics of Dantès's eventual revenge rather than merely his escape?",
+        options: {
+          A: "It supplied strategic intellect and hidden wealth",
+          B: "It secured an official royal pardon",
+          C: "It turned Dantès against Mercédès",
+          D: "It eliminated the need for disguises",
+        },
+        correct: "A",
+        explanation: "Faria educates Dantès in history, languages, and statecraft while revealing the Monte Cristo treasure, enabling patient, systemic retribution.",
+      },
+      {
+        id: 3,
+        question: "Why does the Count favor dismantling his enemies' reputations and households over immediate assassination?",
+        options: {
+          A: "He lacks the resources for direct confrontation",
+          B: "He wants to avoid leaving Paris",
+          C: "It mirrors their prolonged betrayal in scale",
+          D: "French law forbids private duels",
+        },
+        correct: "C",
+        explanation: "The Count seeks poetic symmetry: just as they slowly ruined his life and youth, he orchestrates the gradual collapse of their honor and fortunes.",
+      },
+      {
+        id: 4,
+        question: "Which distinction accurately separates Fernand Mondego's initial betrayal from Baron Danglars's?",
+        options: {
+          A: "Legal forgery versus naval mutiny",
+          B: "Political ambition versus religious zeal",
+          C: "Matrimonial covetousness versus commercial envy",
+          D: "Family loyalty versus personal debt",
+        },
+        correct: "C",
+        explanation: "Fernand covets Mercédès as a bride, whereas Danglars resents Dantès's promotion to captain out of commercial jealousy.",
+      },
+      {
+        id: 5,
+        question: "How do collateral tragedies around the Count's targets function within the novel's moral arc?",
+        options: {
+          A: "They prove that vengeance always succeeds",
+          B: "They expose the limits of human Providence",
+          C: "They justify his initial imprisonment",
+          D: "They resolve Danglars's bankruptcy",
+        },
+        correct: "B",
+        explanation: "When innocent lives are endangered by his schemes, Dantès confronts the hubris of playing God without divine omniscience.",
+      },
+      {
+        id: 6,
+        question: "What thematic role does Mercédès play during the Count's Parisian campaign?",
+        options: {
+          A: "A living reminder of compromised loyalty",
+          B: "An informant working for Villefort",
+          C: "A rival aristocrat in the salons",
+          D: "The benefactor of Danglars's family",
+        },
+        correct: "A",
+        explanation: "Mercédès embodies the moral cost of survival and memory, confronting the Count with the humanity he risks discarding.",
+      },
+      {
+        id: 7,
+        question: "What does Dantès's shift from Edmond Dantès to the Count of Monte Cristo illustrate about identity?",
+        options: {
+          A: "Identity can never survive prison",
+          B: "Identity is fixed by birth alone",
+          C: "Identity operates as a deliberate instrument",
+          D: "Identity requires erasing one's memory",
+        },
+        correct: "C",
+        explanation: "Rather than a passive label, identity becomes a constructed persona wielded to infiltrate high society and execute a long-range plan.",
+      },
+      {
+        id: 8,
+        question: "Which statement best captures the novel's tension between fate and human agency?",
+        options: {
+          A: "Fate eliminates all moral responsibility",
+          B: "Fate initiates trials; choice shapes outcomes",
+          C: "Human agency never changes social rank",
+          D: "Luck alone dictates every ending",
+        },
+        correct: "B",
+        explanation: "Dumas balances destiny's blows with human choices—both in the conspirators' malice and in Dantès's eventual decision to temper his wrath.",
+      },
+      {
+        id: 9,
+        question: "How does the Count's resolution differ from the fates of his principal enemies?",
+        options: {
+          A: "He enters a monastery in Marseille",
+          B: "He surrenders his wealth to the state",
+          C: "He pivots toward restraint and renewal",
+          D: "He remains imprisoned in Paris",
+        },
+        correct: "C",
+        explanation: "While Villefort, Fernand, and Danglars suffer madness, suicide, or ruin, the Count steps back from vengeance toward mercy and a new horizon.",
+      },
+      {
+        id: 10,
+        question: "What primarily elevates the Count beyond a conventional avenging-hero archetype?",
+        options: {
+          A: "His mastery of fencing",
+          B: "His capacity to revise his own cruelty",
+          C: "His refusal to use aliases",
+          D: "His alliance with Danglars",
+        },
+        correct: "B",
+        explanation: "True greatness in the novel lies in self-correction: recognizing when vengeance crosses into cruelty and choosing to spare the innocent.",
+      },
+      {
+        id: 11,
+        question: "Why does the death of young Edward de Villefort serve as a decisive turning point for the Count?",
+        options: {
+          A: "It proves Villefort was actually innocent",
+          B: "It forces the Count to recognize the collateral cost of his vengeance",
+          C: "It allows Danglars to escape to Rome",
+          D: "It convinces Albert de Morcerf to challenge him again",
+        },
+        correct: "B",
+        explanation: "Seeing an innocent child killed as a consequence of his orchestration shatters the Count's certainty that he is an infallible instrument of divine justice.",
+      },
+      {
+        id: 12,
+        question: "How does Haydée's testimony against Fernand Mondego reflect the novel's idea of justice?",
+        options: {
+          A: "It relies on rumor rather than direct witness",
+          B: "It unites personal grievance with public exposure of treachery",
+          C: "It forces the Count to forfeit his fortune",
+          D: "It absolves Fernand of his actions in Janina",
+        },
+        correct: "B",
+        explanation: "Haydée brings living proof of Fernand's betrayal of Ali Pasha, exposing him publicly before the Chamber of Peers rather than relying on secret violence.",
+      },
+      {
+        id: 13,
+        question: "What does the Count's protection of Maximilien Morrel and Valentine de Villefort symbolize?",
+        options: {
+          A: "His lingering desire to control Villefort's estate",
+          B: "His gratitude to the Morrel family and capacity for mercy",
+          C: "His plan to replace Fernand in the army",
+          D: "His indifference to Valentine's fate",
+        },
+        correct: "B",
+        explanation: "Saving Valentine and rewarding Maximilien shows that Dantès remembers loyalty and can use his vast power to preserve love and reward virtue.",
+      },
+      {
+        id: 14,
+        question: "How does Luigi Vampa's gang function strategically in the Count's final confrontation with Danglars?",
+        options: {
+          A: "They help Danglars flee France with his stolen bonds",
+          B: "They strip Danglars of his wealth by forcing him to pay absurd sums for survival",
+          C: "They assassinate Danglars immediately upon his arrival in Rome",
+          D: "They deliver Danglars to the French police",
+        },
+        correct: "B",
+        explanation: "By starving Danglars and charging millions for a single meal, the Count reduces a greedy financier to valuing life and bread above gold.",
+      },
+      {
+        id: 15,
+        question: "What philosophical meaning is encoded in the novel's closing maxim, 'Wait and hope'?",
+        options: {
+          A: "Human beings should resign themselves to passive despair",
+          B: "All human wisdom lies in enduring suffering with faith in renewal",
+          C: "Revenge should be delayed until one's enemies die naturally",
+          D: "Fortune always returns to those who hoard wealth",
+        },
+        correct: "B",
+        explanation: "The closing words urge resilience through grief and trust that time and Providence can restore hope beyond human calculation.",
+      },
+      {
+        id: 16,
+        question: "What makes Monsieur Noirtier de Villefort a compelling moral foil to his son Gérard?",
+        options: {
+          A: "Noirtier abandons his principles for royalist favors",
+          B: "Despite paralysis, he fiercely protects Valentine and stays true to his convictions",
+          C: "He conspires with Danglars to ruin Dantès",
+          D: "He refuses to communicate with anyone in the household",
+        },
+        correct: "B",
+        explanation: "While Gérard sacrifices innocence for political ambition, Noirtier uses his remaining willpower to defend his granddaughter from poisoning and an unwanted marriage.",
+      },
+      {
+        id: 17,
+        question: "How does Gaspard Caderousse's trajectory illustrate the destructive power of greed?",
+        options: {
+          A: "He uses the diamond to rebuild his community in Marseille",
+          B: "He repeatedly throws away second chances offered by Dantès",
+          C: "He exposes the entire conspiracy to the king",
+          D: "He becomes a wealthy banker in Paris",
+        },
+        correct: "B",
+        explanation: "Unlike the others, Caderousse is given mercy and a diamond to redeem himself, yet his own avarice and dishonesty drive him toward murder and ruin.",
+      },
+      {
+        id: 18,
+        question: "Why is Benedetto (Andrea Cavalcanti) central to Villefort's eventual courtroom humiliation?",
+        options: {
+          A: "He is hired to forge Danglars's signatures",
+          B: "He is the living proof of Villefort's own buried crime at Auteuil",
+          C: "He serves as the judge overseeing the trial",
+          D: "He helps Villefort escape to Italy",
+        },
+        correct: "B",
+        explanation: "Benedetto is the illegitimate son Villefort believed he buried alive, making his public revelation the ultimate collapse of Villefort's righteous facade.",
+      },
+      {
+        id: 19,
+        question: "Why does the Count ultimately spare Danglars's life after starving him in Rome?",
+        options: {
+          A: "He decides he has punished enough and wishes to end the cycle of cruelty",
+          B: "Danglars reveals the location of another treasure",
+          C: "The Pope forces the Count to release him",
+          D: "Maximilien asks for Danglars's pardon",
+        },
+        correct: "A",
+        explanation: "Having already witnessed Edward's death, the Count realizes he must restrain his wrath and grants Danglars life after stripping him of his ill-gotten fortune.",
+      },
+      {
+        id: 20,
+        question: "How does the Château d'If function symbolically throughout the narrative?",
+        options: {
+          A: "As a mere backdrop for maritime trade",
+          B: "As a crucible where Dantès's naive self dies and his disciplined persona is forged",
+          C: "As a symbol of French judicial fairness",
+          D: "As a refuge where Mercédès hides from Fernand",
+        },
+        correct: "B",
+        explanation: "The island prison represents both injustice and rebirth: Dantès enters as an innocent sailor and emerges transformed by suffering, knowledge, and resolve.",
+      },
+    ];
+
+    const state = {
+      currentIndex: 0,
+      answers: {},
+      mode: "instant",
+      submittedAll: false,
+      emailSent: false,
+    };
+
+    const els = {
+      studentName: document.getElementById("student-name"),
+      progressLabel: document.getElementById("progress-label"),
+      answeredLabel: document.getElementById("answered-label"),
+      progressBar: document.getElementById("progress-bar"),
+      modeInstant: document.getElementById("mode-instant"),
+      modeSubmit: document.getElementById("mode-submit"),
+      navPills: document.getElementById("nav-pills"),
+      qBadge: document.getElementById("q-badge"),
+      questionText: document.getElementById("question-text"),
+      optionsList: document.getElementById("options-list"),
+      feedbackBox: document.getElementById("feedback-box"),
+      prevBtn: document.getElementById("prev-btn"),
+      nextBtn: document.getElementById("next-btn"),
+      gradeAllBtn: document.getElementById("grade-all-btn"),
+      resultsSection: document.getElementById("results-section"),
+      scoreDisplay: document.getElementById("score-display"),
+      percentDisplay: document.getElementById("percent-display"),
+      scoreVerdict: document.getElementById("score-verdict"),
+      emailStatus: document.getElementById("email-status"),
+      reviewList: document.getElementById("review-list"),
+      copyWhatsappBtn: document.getElementById("copy-whatsapp-btn"),
+      restartBtn: document.getElementById("restart-btn"),
+      toast: document.getElementById("toast"),
+    };
+
+    let toastTimer = null;
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.add("hidden");
+      }, 3200);
+    }
+
+    function calculateScore() {
+      let score = 0;
+      for (const q of QUESTIONS) {
+        if (state.answers[q.id] === q.correct) score += 1;
+      }
+      return score;
+    }
+
+    function shouldRevealQuestion(q) {
+      const hasAnswer = Boolean(state.answers[q.id]);
+      if (state.submittedAll) return true;
+      return state.mode === "instant" && hasAnswer;
+    }
+
+    function renderNavPills() {
+      els.navPills.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const userAns = state.answers[q.id];
+        const isCurrent = idx === state.currentIndex;
+        const showResult = shouldRevealQuestion(q);
+
+        let classes = "w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-xs font-semibold border transition flex items-center justify-center ";
+        if (isCurrent) {
+          classes += "ring-2 ring-goldBright border-goldBright bg-gold text-obsidian ";
+        } else if (showResult && userAns) {
+          classes += userAns === q.correct
+            ? "border-emerald-400/60 bg-emeraldDeep/40 text-parchment "
+            : "border-red-400/60 bg-crimson/40 text-parchment ";
+        } else if (userAns) {
+          classes += "border-gold/60 bg-gold/20 text-goldBright ";
+        } else {
+          classes += "border-gold/20 bg-black/40 text-vellum/70 hover:border-gold/50 ";
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = classes;
+        btn.textContent = String(idx + 1);
+        btn.setAttribute("aria-label", `Go to question ${idx + 1}`);
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          render();
+        });
+        els.navPills.appendChild(btn);
+      });
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const userAns = state.answers[q.id];
+      const revealed = shouldRevealQuestion(q);
+
+      els.qBadge.textContent = `Question ${String(q.id).padStart(2, "0")} / ${QUESTIONS.length}`;
+      els.questionText.textContent = q.question;
+      els.optionsList.innerHTML = "";
+
+      (["A", "B", "C", "D"]).forEach((key) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", String(userAns === key));
+
+        let styleClass = "border-gold/25 bg-black/35 text-parchment ";
+        if (revealed) {
+          if (key === q.correct) {
+            styleClass = "border-emerald-400 bg-emeraldDeep/35 text-parchment ";
+          } else if (key === userAns && userAns !== q.correct) {
+            styleClass = "border-red-400 bg-crimson/35 text-parchment ";
+          } else {
+            styleClass = "border-gold/15 bg-black/25 text-vellum/60 ";
+          }
+        } else if (userAns === key) {
+          styleClass = "border-goldBright bg-gold/20 text-parchment ";
+        }
+
+        btn.className = `option-btn w-full text-left rounded-xl p-4 border flex items-start gap-3.5 ${styleClass}`;
+
+        const badge = document.createElement("span");
+        badge.className = "w-7 h-7 shrink-0 rounded-lg border border-gold/40 bg-black/45 flex items-center justify-center text-xs font-bold text-goldBright";
+        badge.textContent = key;
+
+        const text = document.createElement("span");
+        text.className = "text-sm sm:text-base leading-snug pt-0.5";
+        text.textContent = q.options[key];
+
+        btn.appendChild(badge);
+        btn.appendChild(text);
+
+        btn.addEventListener("click", () => {
+          state.answers[q.id] = key;
+          render();
+        });
+
+        els.optionsList.appendChild(btn);
+      });
+
+      if (revealed && userAns) {
+        const isCorrect = userAns === q.correct;
+        els.feedbackBox.className = `mt-6 rounded-xl p-4 border text-sm leading-relaxed ${
+          isCorrect
+            ? "border-emerald-400/50 bg-emeraldDeep/20 text-parchment"
+            : "border-red-400/50 bg-crimson/20 text-parchment"
+        }`;
+        els.feedbackBox.innerHTML = `
+          <div class="font-semibold mb-1 ${isCorrect ? "text-emerald-300" : "text-red-300"}">
+            ${isCorrect ? "Correct Analysis" : `Incorrect — Correct Answer: ${q.correct}`}
+          </div>
+          <p class="text-vellum/90">${q.explanation}</p>
+        `;
+        els.feedbackBox.classList.remove("hidden");
+      } else {
+        els.feedbackBox.classList.add("hidden");
+      }
+
+      els.prevBtn.disabled = state.currentIndex === 0;
+      els.nextBtn.textContent = state.currentIndex === QUESTIONS.length - 1 ? "Review & Send" : "Next →";
+    }
+
+    function renderProgress() {
+      const answeredCount = Object.keys(state.answers).length;
+      const pct = ((state.currentIndex + 1) / QUESTIONS.length) * 100;
+      els.progressLabel.textContent = `Question ${state.currentIndex + 1} of ${QUESTIONS.length}`;
+      els.answeredLabel.textContent = `${answeredCount} / ${QUESTIONS.length} answered`;
+      els.progressBar.style.width = `${pct}%`;
+
+      const isInstant = state.mode === "instant";
+      els.modeInstant.className = `px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+        isInstant
+          ? "border-gold/60 bg-gold/20 text-goldBright"
+          : "border-gold/25 bg-black/40 text-vellum/80 hover:border-gold/50"
+      }`;
+      els.modeInstant.setAttribute("aria-pressed", String(isInstant));
+
+      els.modeSubmit.className = `px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+        !isInstant
+          ? "border-gold/60 bg-gold/20 text-goldBright"
+          : "border-gold/25 bg-black/40 text-vellum/80 hover:border-gold/50"
+      }`;
+      els.modeSubmit.setAttribute("aria-pressed", String(!isInstant));
+    }
+
+    function renderResults() {
+      if (!state.submittedAll) {
+        els.resultsSection.classList.add("hidden");
+        return;
+      }
+
+      const score = calculateScore();
+      const pct = Math.round((score / QUESTIONS.length) * 100);
+      els.scoreDisplay.textContent = `${score}/${QUESTIONS.length}`;
+      els.percentDisplay.textContent = `${pct}%`;
+
+      let verdict = "A solid start — revisit the moral arcs of Villefort and Monte Cristo.";
+      if (score >= 18) verdict = "Master of Château d'If — extraordinary command of Dumas's masterpiece.";
+      else if (score >= 14) verdict = "Well-read in Paris — strong grasp of motive, justice, and retribution.";
+      else if (score >= 10) verdict = "Promising insight — review the subtle shifts in Providence and identity.";
+
+      els.scoreVerdict.textContent = verdict;
+      els.reviewList.innerHTML = "";
+
+      QUESTIONS.forEach((q) => {
+        const userAns = state.answers[q.id] || "Unanswered";
+        const isCorrect = userAns === q.correct;
+
+        const item = document.createElement("article");
+        item.className = `rounded-xl p-4 border ${
+          isCorrect ? "border-emerald-400/35 bg-emeraldDeep/10" : "border-red-400/35 bg-crimson/10"
+        }`;
+        item.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-goldBright">Q${q.id}</span>
+            <span class="text-xs font-semibold ${isCorrect ? "text-emerald-300" : "text-red-300"}">
+              ${isCorrect ? "✓ Correct" : `✗ Your Answer: ${userAns} | Correct: ${q.correct}`}
+            </span>
+          </div>
+          <p class="font-serif text-lg text-parchment font-semibold mb-1.5">${q.question}</p>
+          <p class="text-xs sm:text-sm text-vellum/85 leading-relaxed">${q.explanation}</p>
+        `;
+        els.reviewList.appendChild(item);
+      });
+
+      els.resultsSection.classList.remove("hidden");
+    }
+
+    function render() {
+      renderProgress();
+      renderNavPills();
+      renderQuestion();
+      renderResults();
+    }
+
+    async function sendResultToGmail() {
+      const studentName = els.studentName.value.trim() || "Anonymous";
+      const score = calculateScore();
+      const pct = Math.round((score / QUESTIONS.length) * 100);
+
+      const details = QUESTIONS.map((q) => {
+        const userAns = state.answers[q.id] || "—";
+        const mark = userAns === q.correct ? "✓" : "✗";
+        return `Q${q.id}: ${mark} (User: ${userAns} / Correct: ${q.correct})`;
+      }).join("\n");
+
+      els.emailStatus.textContent = "جاري إرسال النتيجة إلى البريد الإلكتروني...";
+      els.emailStatus.className = "text-xs text-goldBright mt-1.5 font-medium";
+
+      try {
+        const res = await fetch(FORMSPREE_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+          },
+          body: JSON.stringify({
+            student: studentName,
+            score: `${score}/${QUESTIONS.length} (${pct}%)`,
+            details: details,
+            submittedAt: new Date().toLocaleString("en-GB"),
+          }),
+        });
+
+        if (res.ok) {
+          state.emailSent = true;
+          els.emailStatus.textContent = "✓ تم إرسال النتيجة بنجاح إلى الإيميل.";
+          els.emailStatus.className = "text-xs text-emerald-300 mt-1.5 font-medium";
+          showToast("تم إرسال النتيجة بنجاح إلى الإيميل!");
+        } else {
+          els.emailStatus.textContent = "تعذر الإرسال تلقائياً — يمكنك استخدام زر نسخ نتيجة واتساب.";
+          els.emailStatus.className = "text-xs text-red-300 mt-1.5 font-medium";
+          showToast("تعذر الإرسال، استخدم زر نسخ نتيجة واتساب.");
+        }
+      } catch (_) {
+        els.emailStatus.textContent = "مشكلة في الاتصال بالإنترنت أثناء الإرسال.";
+        els.emailStatus.className = "text-xs text-red-300 mt-1.5 font-medium";
+        showToast("مشكلة في الاتصال، حاول مرة أخرى.");
+      }
+    }
+
+    function submitAndGradeAll() {
+      state.submittedAll = true;
+      render();
+      els.resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast(`Graded: ${calculateScore()}/${QUESTIONS.length}`);
+      if (!state.emailSent) {
+        sendResultToGmail();
+      }
+    }
+
+    function buildWhatsAppSummary() {
+      const studentName = els.studentName.value.trim() || "Anonymous";
+      const score = calculateScore();
+      const pct = Math.round((score / QUESTIONS.length) * 100);
+      const lines = [
+        `*The Count of Monte Cristo Quiz*`,
+        `Student: *${studentName}*`,
+        `Score: *${score}/${QUESTIONS.length}* (${pct}%)`,
+        `اختبار كونت مونت كريستو — النتيجة: ${score} من ${QUESTIONS.length}`,
+        ``,
+      ];
+
+      QUESTIONS.forEach((q) => {
+        const userAns = state.answers[q.id];
+        const mark = userAns === q.correct ? "✅" : "❌";
+        lines.push(`${q.id}. ${mark} (${userAns || "—"} / ${q.correct})`);
+      });
+
+      return lines.join("\n");
+    }
+
+    function copyTextFallback(text) {
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    els.modeInstant.addEventListener("click", () => {
+      state.mode = "instant";
+      render();
+    });
+
+    els.modeSubmit.addEventListener("click", () => {
+      state.mode = "submit";
+      state.submittedAll = false;
+      render();
+    });
+
+    els.prevBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        render();
+      }
+    });
+
+    els.nextBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex += 1;
+        render();
+      } else {
+        submitAndGradeAll();
+      }
+    });
+
+    els.gradeAllBtn.addEventListener("click", submitAndGradeAll);
+
+    els.copyWhatsappBtn.addEventListener("click", () => {
+      const summary = buildWhatsAppSummary();
+      const copied = copyTextFallback(summary);
+      if (copied) {
+        showToast("WhatsApp result copied! Paste it in your chat.");
+      } else {
+        showToast("Could not copy automatically. Please try again.");
+      }
+    });
+
+    els.restartBtn.addEventListener("click", () => {
+      state.currentIndex = 0;
+      state.answers = {};
+      state.submittedAll = false;
+      state.emailSent = false;
+      els.emailStatus.textContent = "";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("Quiz reset.");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (document.activeElement === els.studentName) return;
+      const key = event.key.toUpperCase();
+      if (["A", "B", "C", "D"].includes(key)) {
+        const q = QUESTIONS[state.currentIndex];
+        state.answers[q.id] = key;
+        render();
+      } else if (event.key === "ArrowLeft" && state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        render();
+      } else if (event.key === "ArrowRight" && state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex += 1;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
